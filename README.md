@@ -9,7 +9,9 @@ to any module.
 > مشروع مفتوح المصدر برخصة MIT لفحص وبرمجة سيارات فورد: اتصال ELM327
 > بلوتوث/USB، محرك UDS/ISO-TP، قراءة ومسح الأعطال، بيانات حية، وتعديل
 > As-Built مع نسخ احتياطي وتحقق. الوحدات تُعرّف بملفات JSON قابلة
-> للتوسعة دون تعديل الكود.
+> للتوسعة دون تعديل الكود. يتضمن أداة «اللغة والمنطقة» للسيارات
+> المستوردة: ضبط كود بلد الخليج (مثل QA) في APIM/IPC/ACM لإظهار
+> العربية إن كانت موجودة في برمجيات الوحدة.
 
 ## Features
 
@@ -31,6 +33,16 @@ to any module.
   - DID write (0x2E), routine control (0x31), IO control (0x2F).
   - **Raw UDS console**: send any request payload to any module;
     write-type services require explicit confirmation.
+- **Language & Region (اللغة والمنطقة)** — for imported cars: guided
+  country-code change in APIM/SYNC (`7D0-02-01`), IPC cluster
+  (`720-04-02`, offset auto-detected) and optionally ACM tuner region
+  (`727-04-01`), with current→new preview, backup export, guarded write
+  + read-back verify, and master-reset guidance. A Gulf config (e.g.
+  QA `5141`) makes Arabic selectable **if the installed SYNC/cluster
+  firmware contains Arabic** — configuration alone cannot add a language
+  pack that is not in the software. Field positions from public
+  CyanLabs/FORScan community documentation (cited in
+  `lib/core/data/language_region.dart`).
 - **Live data**: Ford DIDs (TFT 1E1C, ECT, battery 4012 — verify scaling
   per vehicle, marked in-app) + standard OBD-II PIDs (RPM, speed, temps…).
   PID definitions are extensible.

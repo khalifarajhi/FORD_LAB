@@ -30,6 +30,7 @@ class _FordLabAppState extends State<FordLabApp> {
       ConnectScreen(controller: _controller),
       ModuleListScreen(controller: _controller),
       LiveDataScreen(controller: _controller),
+      LanguageRegionScreen(controller: _controller),
       ConsoleScreen(controller: _controller),
     ];
     return MaterialApp(
@@ -67,6 +68,10 @@ class _FordLabAppState extends State<FordLabApp> {
             NavigationDestination(
               icon: Icon(Icons.show_chart),
               label: 'Live data',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.language),
+              label: 'Language',
             ),
             NavigationDestination(
               icon: Icon(Icons.terminal),

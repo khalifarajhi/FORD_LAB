@@ -166,6 +166,15 @@ const List<FordModule> builtinModules = [
     asBuiltBlocks: 9, // 7D0-01…7D0-09 (08/09: MY18.5+ SYNC 3.2+ only)
   ),
   FordModule(
+    id: 'ACM',
+    name: 'ACM — Audio Control Module',
+    requestId: 0x727,
+    responseId: 0x72F,
+    asBuiltAddress: 0x727,
+    bus: BusSpeed.hsCan500k,
+    asBuiltBlocks: 8,
+  ),
+  FordModule(
     id: 'DDM',
     name: 'DDM — Driver Door Module',
     requestId: 0x740,

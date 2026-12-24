@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/data/ford_live_pids.dart';
+import '../core/data/language_region.dart';
 import '../core/data/sync_apim.dart';
 import '../core/data/ford_modules.dart';
 import '../core/models/hex.dart';
@@ -968,6 +969,306 @@ class _ConsoleScreenState extends State<ConsoleScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Language & Region (اللغة والمنطقة)
+// ---------------------------------------------------------------------------
+class LanguageRegionScreen extends StatefulWidget {
+  const LanguageRegionScreen({super.key, required this.controller});
+  final FordLabController controller;
+
+  @override
+  State<LanguageRegionScreen> createState() => _LanguageRegionScreenState();
+}
+
+class _LanguageRegionScreenState extends State<LanguageRegionScreen> {
+  LanguageOption _language = languageOptions.first; // Arabic.
+  RegionOption _region = regionByCode('OM')!; // Default: Arabic + Oman.
+  bool _includeAcm = true;
+  bool _busy = false;
+  bool _backupExported = false;
+  LanguageRegionPlan? _plan;
+  String _status = '';
+
+  FordLabController get c => widget.controller;
+
+  Future<AsBuiltBlock?> _read(String moduleId, int block) async {
+    try {
+      return await c.engine!.readAsBuiltBlock(c.moduleById(moduleId), block);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _readCurrent() async {
+    if (c.engine == null) {
+      showError(context, 'Connect to an adapter (or Mock ECU) first');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _backupExported = false;
+      _status = 'Reading APIM / IPC / ACM country codes…';
+    });
+    try {
+      final apim = await _read('APIM', 2);
+      final ipc = await _read('IPC', 4);
+      final acm = _includeAcm ? await _read('ACM', 4) : null;
+      setState(() {
+        _plan = buildLanguageRegionPlan(
+          region: _region,
+          apimBlock2: apim,
+          ipcBlock4: ipc,
+          acmBlock4: acm,
+          includeAcm: _includeAcm,
+        );
+        _status =
+            'Current: ${_plan!.currentCodes.entries.map((e) => '${e.key}=${e.value ?? '?'}').join(' · ')}';
+      });
+    } catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _exportBackup() async {
+    final plan = _plan;
+    if (plan == null) return;
+    final sb = StringBuffer()
+      ..writeln(';FORD_LAB Language & Region backup (before change)')
+      ..writeln(';Target: ${plan.region.countryCode} '
+          '${plan.region.countryName}');
+    for (final change in plan.changes) {
+      final backup = AsBuiltBackup(
+        moduleName: change.moduleId,
+        moduleAddress: change.before.moduleAddress,
+        blocks: [change.before],
+      );
+      sb.writeln(backup.toAbt());
+      c.backupExportedFor.add(change.moduleId);
+    }
+    await Clipboard.setData(ClipboardData(text: sb.toString()));
+    setState(() => _backupExported = true);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Backup copied (.abt) — save it somewhere safe'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _apply() async {
+    final plan = _plan;
+    if (plan == null || !plan.hasChanges || c.engine == null) return;
+    if (!_backupExported) {
+      showError(context, 'Export the backup first');
+      return;
+    }
+    final confirmed = await confirmDialog(
+      context,
+      title: 'Apply language & region?',
+      body:
+          '${plan.effectiveChanges.map((e) => '• ${e.description}').join('\n')}'
+          '\n\n$languagePackWarning\n\n$masterResetGuidance',
+    );
+    if (!confirmed || !mounted) return;
+    setState(() {
+      _busy = true;
+      _status = 'Writing…';
+    });
+    try {
+      for (final change in plan.effectiveChanges) {
+        final module = c.moduleById(change.moduleId);
+        await c.engine!.extendedSession(module);
+        try {
+          await c.engine!.unlockSecurity(module, 0x01);
+        } catch (_) {
+          // No registered algorithm: module may not need security, or
+          // the write will answer NRC 0x33 and surface as an error.
+        }
+        await c.engine!.writeAsBuiltBlock(
+          module,
+          change.after,
+          backupExported: c.backupExportedFor.contains(change.moduleId),
+          confirmed: true,
+        );
+        setState(() => _status = '${change.moduleId} written & verified');
+      }
+      setState(() => _status = 'Done. $masterResetGuidance');
+      await _readCurrent();
+    } catch (e) {
+      if (mounted) showError(context, e);
+      setState(() => _status = 'Stopped: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final plan = _plan;
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) => ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'اللغة والمنطقة / Language & Region',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'For imported cars: sets the Ford country code in APIM/SYNC '
+            '(7D0-02-01), IPC cluster (720-04-02) and optionally ACM '
+            'radio region (727-04-01), which selects which languages '
+            'the car offers — e.g. a Gulf (QA) config offers Arabic.',
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            languagePackWarning,
+            style: TextStyle(color: Colors.orange, fontSize: 12),
+          ),
+          const SizedBox(height: 16),
+          DropdownMenu<LanguageOption>(
+            initialSelection: _language,
+            enableSearch: true,
+            expandedInsets: EdgeInsets.zero,
+            label: const Text('اللغة / Language'),
+            dropdownMenuEntries: languageOptions
+                .map(
+                  (l) => DropdownMenuEntry(
+                    value: l,
+                    label: l.label,
+                  ),
+                )
+                .toList(),
+            onSelected: _busy
+                ? null
+                : (l) {
+                    if (l == null) return;
+                    setState(() {
+                      _language = l;
+                      // Auto-suggest a country offering this language.
+                      _region = regionByCode(l.suggestedCountry) ??
+                          regionsForLanguage(l).first;
+                      _plan = null;
+                      _backupExported = false;
+                    });
+                  },
+          ),
+          const SizedBox(height: 12),
+          DropdownMenu<RegionOption>(
+            key: ValueKey(
+                'country-${_language.syncCode}-${_region.countryCode}'),
+            initialSelection: _region,
+            enableSearch: true,
+            expandedInsets: EdgeInsets.zero,
+            label: const Text('البلد / Country'),
+            helperText:
+                'Countries offering ${_language.nameEn} / بلدان توفر ${_language.nameAr}',
+            dropdownMenuEntries: regionsForLanguage(_language)
+                .map(
+                  (r) => DropdownMenuEntry(
+                    value: r,
+                    label: '${r.countryNameAr} / ${r.countryName}'
+                        '${r.confirmed ? '' : ' ⚠'}',
+                  ),
+                )
+                .toList(),
+            onSelected: _busy
+                ? null
+                : (r) => setState(() {
+                      _region = r!;
+                      _plan = null;
+                      _backupExported = false;
+                    }),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            '⚠ = country code not confirmed in public Ford references; '
+            'verify before writing. Codes are handled internally — '
+            'you only pick names.',
+            style: TextStyle(fontSize: 11),
+          ),
+          SwitchListTile(
+            title: const Text('Also set ACM radio tuner region (GCC etc.)'),
+            value: _includeAcm,
+            onChanged: _busy
+                ? null
+                : (v) => setState(() {
+                      _includeAcm = v;
+                      _plan = null;
+                    }),
+          ),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            onPressed: _busy ? null : _readCurrent,
+            icon: const Icon(Icons.search),
+            label: const Text('Read current & preview changes'),
+          ),
+          if (_status.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(_status),
+          ],
+          if (plan != null) ...[
+            const SizedBox(height: 16),
+            const Text(
+              'Planned changes',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            ...plan.changes.map(
+              (change) => ListTile(
+                dense: true,
+                leading: Icon(
+                  change.isNoop ? Icons.check_circle : Icons.edit,
+                  color: change.isNoop ? Colors.green : Colors.orange,
+                ),
+                title: Text(change.description),
+                subtitle: Text(
+                  change.isNoop
+                      ? 'Already set — no change'
+                      : '${change.before}\n→ ${change.after}\n'
+                          '${change.diffs.join(', ')}',
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            ...plan.warnings.map(
+              (w) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(w, style: const TextStyle(fontSize: 12)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _exportBackup,
+                  icon: const Icon(Icons.backup),
+                  label: Text(
+                    _backupExported
+                        ? 'Backup exported ✓'
+                        : 'Export backup (copy .abt)',
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: (_busy || !plan.hasChanges || !_backupExported)
+                      ? null
+                      : _apply,
+                  icon: const Icon(Icons.language),
+                  label: const Text('Apply (guarded write)'),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }

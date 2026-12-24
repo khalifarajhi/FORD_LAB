@@ -1,5 +1,5 @@
 {
- "comment": "Data-driven Ford module profiles. Add new modules/vehicles/DIDs here (or drop extra .json files in assets/profiles/ and register them in pubspec.yaml) \u2014 no code changes needed. requestId/responseId/asBuiltAddress are hex CAN IDs. bus: hsCan500k | msCan125k | auto.",
+ "comment": "Data-driven Ford module profiles. Add new modules/vehicles/DIDs here (or drop extra .json files in assets/profiles/ and register them in pubspec.yaml) — no code changes needed. requestId/responseId/asBuiltAddress are hex CAN IDs. bus: hsCan500k | msCan125k | auto.",
  "format": "ford_lab_module_profiles_v1",
  "modules": [
   {
@@ -24,7 +24,7 @@
     }
    ],
    "id": "PCM",
-   "name": "PCM \u2014 Powertrain Control Module",
+   "name": "PCM — Powertrain Control Module",
    "requestId": "7E0",
    "responseId": "7E8"
   },
@@ -45,7 +45,7 @@
     }
    ],
    "id": "TCM",
-   "name": "TCM \u2014 Transmission Control Module",
+   "name": "TCM — Transmission Control Module",
    "requestId": "7E1",
    "responseId": "7E9"
   },
@@ -61,7 +61,7 @@
     }
    ],
    "id": "ABS",
-   "name": "ABS \u2014 Anti-lock Braking System",
+   "name": "ABS — Anti-lock Braking System",
    "requestId": "760",
    "responseId": "768"
   },
@@ -82,7 +82,7 @@
     }
    ],
    "id": "BCM",
-   "name": "BCM \u2014 Body Control Module",
+   "name": "BCM — Body Control Module",
    "requestId": "726",
    "responseId": "72E"
   },
@@ -103,7 +103,7 @@
     }
    ],
    "id": "IPC",
-   "name": "IPC \u2014 Instrument Panel Cluster",
+   "name": "IPC — Instrument Panel Cluster",
    "requestId": "720",
    "responseId": "728"
   },
@@ -129,7 +129,7 @@
     }
    ],
    "id": "APIM",
-   "name": "APIM \u2014 SYNC Accessory Protocol Interface",
+   "name": "APIM — SYNC Accessory Protocol Interface",
    "requestId": "7D0",
    "responseId": "7D8"
   },
@@ -145,7 +145,7 @@
     }
    ],
    "id": "DDM",
-   "name": "DDM \u2014 Driver Door Module",
+   "name": "DDM — Driver Door Module",
    "requestId": "740",
    "responseId": "748"
   },
@@ -161,7 +161,7 @@
     }
    ],
    "id": "PDM",
-   "name": "PDM \u2014 Passenger Door Module",
+   "name": "PDM — Passenger Door Module",
    "requestId": "741",
    "responseId": "749"
   },
@@ -177,7 +177,7 @@
     }
    ],
    "id": "SCCM",
-   "name": "SCCM \u2014 Steering Column Control Module",
+   "name": "SCCM — Steering Column Control Module",
    "requestId": "724",
    "responseId": "72C"
   },
@@ -193,7 +193,7 @@
     }
    ],
    "id": "PSCM",
-   "name": "PSCM \u2014 Power Steering Control Module",
+   "name": "PSCM — Power Steering Control Module",
    "requestId": "730",
    "responseId": "738"
   },
@@ -209,7 +209,7 @@
     }
    ],
    "id": "RCM",
-   "name": "RCM \u2014 Restraints Control Module (airbag)",
+   "name": "RCM — Restraints Control Module (airbag)",
    "requestId": "737",
    "responseId": "73F"
   },
@@ -225,7 +225,7 @@
     }
    ],
    "id": "HVAC",
-   "name": "HVAC \u2014 Heating, Ventilation & A/C",
+   "name": "HVAC — Heating, Ventilation & A/C",
    "requestId": "733",
    "responseId": "73B"
   },
@@ -241,7 +241,7 @@
     }
    ],
    "id": "GWM",
-   "name": "GWM \u2014 Gateway Module",
+   "name": "GWM — Gateway Module",
    "requestId": "716",
    "responseId": "71E"
   },
@@ -257,9 +257,25 @@
     }
    ],
    "id": "TCU",
-   "name": "TCU \u2014 Telematics Control Unit",
+   "name": "TCU — Telematics Control Unit",
    "requestId": "754",
    "responseId": "75C"
+  },
+  {
+   "asBuiltAddress": "727",
+   "asBuiltBlocks": 8,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    }
+   ],
+   "id": "ACM",
+   "name": "ACM — Audio Control Module",
+   "requestId": "727",
+   "responseId": "72F"
   }
  ]
 }

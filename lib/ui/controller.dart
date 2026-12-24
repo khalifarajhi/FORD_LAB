@@ -54,6 +54,14 @@ class FordLabController extends ChangeNotifier {
 
   Future<void> connectMock() async {
     await _connect(MockTransport(), 'Mock ECU (simulated)');
+    // Mock accepts any security key: register an identity algorithm so
+    // guarded As-Built writes can be exercised offline. Never done for
+    // real adapters — FORD_LAB ships no proprietary algorithms.
+    if (engine != null) {
+      for (final m in modules) {
+        engine!.security.register(m.id, 0x01, (seed) => seed);
+      }
+    }
   }
 
   Future<void> connectDevice(TransportDevice device) async {
