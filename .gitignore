@@ -7,3 +7,9 @@ android/local.properties
 android/.gradle/
 *.apk
 *.aab
+
+# Signing secrets — never commit
+*.jks
+*.keystore
+key.properties
+keystore.properties

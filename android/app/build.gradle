@@ -22,6 +22,20 @@ if (flutterVersionName == null) {
     flutterVersionName = "1.0"
 }
 
+// Release signing: read key properties from android/key.properties, or from
+// ../../.tooling/keystore.properties (maintainer machine, outside the repo).
+// When neither exists (public/CI builds), fall back to debug signing so the
+// project still builds; such APKs are for testing only.
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = [rootProject.file("key.properties"),
+                              rootProject.file("../../.tooling/keystore.properties")]
+        .find { it.exists() }
+if (keystorePropertiesFile != null) {
+    keystorePropertiesFile.withReader("UTF-8") { reader ->
+        keystoreProperties.load(reader)
+    }
+}
+
 android {
     namespace = "org.fordlab.ford_lab"
     compileSdk = flutter.compileSdkVersion
@@ -46,12 +60,21 @@ android {
         versionName = flutterVersionName
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile != null) {
+            release {
+                keyAlias = keystoreProperties["keyAlias"]
+                keyPassword = keystoreProperties["keyPassword"]
+                storeFile = file(keystoreProperties["storeFile"])
+                storePassword = keystoreProperties["storePassword"]
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: add a real signing config before publishing. Debug keys
-            // are used so `flutter build apk --release` works out of the box
-            // for sideloading/testing.
-            signingConfig = signingConfigs.debug
+            signingConfig = keystorePropertiesFile != null ?
+                    signingConfigs.release : signingConfigs.debug
         }
     }
 }

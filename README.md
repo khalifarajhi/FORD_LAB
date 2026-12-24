@@ -133,6 +133,26 @@ generic As-Built/DID framework (7D0 blocks, documented fields in
 `lib/core/data/sync_apim.dart`) — consult CyanLabs docs for your vehicle.
 No SYNC jailbreaks or protection circumvention.
 
+## Release signing (maintainers)
+
+Official release APKs are signed with the project's release keystore.
+To sign a release build, place a `key.properties` file in `android/`
+(or `keystore.properties` in a `.tooling/` folder beside the repo) with:
+
+```properties
+storePassword=…
+keyPassword=…
+keyAlias=ford_lab
+storeFile=/absolute/path/to/ford_lab_release.jks
+```
+
+The keystore and passwords must **never** be committed (covered by
+`.gitignore`). Without them, builds fall back to debug signing and are
+for testing only. **Back up the keystore and its password safely**:
+Android only installs an update over an existing app when both are
+signed with the same key — losing the keystore means users must
+uninstall before installing future versions.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) — adding a module profile is a
