@@ -1,0 +1,18 @@
+FORD_LAB is an open-source Ford diagnostics and programming app for your phone, using a Bluetooth or USB OTG ELM327 adapter.
+
+Features:
+* Connect via Bluetooth ELM327 (SPP) or USB serial (FTDI / CH340 / CP210x / CDC-ACM), plus a built-in Mock ECU mode to explore the app with no hardware.
+* Scan vehicle modules, read the VIN, read and clear DTC fault codes.
+* Live data: engine RPM, speed, coolant and transmission fluid temperature, battery voltage, fuel level and more.
+* Read and edit As-Built data for all modules with a mandatory backup before any write, .abt export/import, diff preview and read-back verification.
+* Language & Region tool: pick language and country from ready-made lists (Arabic / Oman by default) to adjust APIM (SYNC), IPC cluster and ACM radio tuner region settings — handy for imported cars.
+* Generic UDS console for any diagnostic service to any module, DID read/write and routine control.
+* Extensible JSON module profiles and custom modules created in-app.
+
+Privacy: the app collects no personal data, needs no account, and contains no ads or analytics. Everything stays on your device.
+
+Important notes:
+* Real use requires a compatible ELM327 adapter and the car's OBD-II port; Mock mode works with no hardware.
+* Language configuration only selects among languages already present in the SYNC software; if Arabic is not in the car's language pack, configuration alone cannot add it.
+* Start read-only, always keep the exported backup before writing, and keep battery voltage stable while programming.
+* Independent open-source project, not affiliated with Ford Motor Company.

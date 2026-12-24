@@ -96,9 +96,31 @@ flutter run            # debug on a connected phone
 flutter build apk --release
 ```
 
-Requirements: Flutter 3.24+ / Dart 3.5+, Android SDK, Java 17.
-Release builds currently use debug signing for sideloading — add your own
-signing config in `android/app/build.gradle` before publishing.
+Requirements: Flutter 3.24.0 / Dart 3.5.0 (pinned for reproducible
+builds), Android SDK (compileSdk 34), Java 17 (Temurin).
+Without a `key.properties` (see "Release signing" below) release builds
+fall back to debug signing and are for testing only.
+
+### Reproducible builds / F-Droid
+
+The app has **zero third-party dependencies** — `pubspec.yaml` depends
+only on the Flutter SDK itself (Bluetooth SPP and USB serial are native
+Kotlin in this repo), so there are no proprietary libraries to remove
+for F-Droid. License: MIT.
+
+To reproduce the release build from a clean checkout of a tag:
+
+```bash
+git checkout v0.2.1
+flutter --version   # Flutter 3.24.0, Dart 3.5.0
+flutter pub get
+flutter build apk --release
+# output: build/app/outputs/flutter-apk/app-release.apk
+```
+
+Store metadata (title, descriptions, icon, screenshots, changelogs)
+lives in `fastlane/metadata/android/` (en-US and ar) in the standard
+F-Droid/Fastlane layout, so F-Droid can pick it up automatically.
 
 ## Hardware notes
 
