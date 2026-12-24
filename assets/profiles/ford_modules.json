@@ -1,0 +1,265 @@
+{
+ "comment": "Data-driven Ford module profiles. Add new modules/vehicles/DIDs here (or drop extra .json files in assets/profiles/ and register them in pubspec.yaml) \u2014 no code changes needed. requestId/responseId/asBuiltAddress are hex CAN IDs. bus: hsCan500k | msCan125k | auto.",
+ "format": "ford_lab_module_profiles_v1",
+ "modules": [
+  {
+   "asBuiltAddress": "7E0",
+   "asBuiltBlocks": 10,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    },
+    {
+     "did": "F188",
+     "name": "Calibration / strategy ID",
+     "type": "ascii"
+    },
+    {
+     "did": "F18C",
+     "name": "ECU serial number",
+     "type": "ascii"
+    }
+   ],
+   "id": "PCM",
+   "name": "PCM \u2014 Powertrain Control Module",
+   "requestId": "7E0",
+   "responseId": "7E8"
+  },
+  {
+   "asBuiltAddress": "7E1",
+   "asBuiltBlocks": 6,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    },
+    {
+     "did": "1E1C",
+     "name": "Transmission fluid temperature (raw)",
+     "type": "hex"
+    }
+   ],
+   "id": "TCM",
+   "name": "TCM \u2014 Transmission Control Module",
+   "requestId": "7E1",
+   "responseId": "7E9"
+  },
+  {
+   "asBuiltAddress": "760",
+   "asBuiltBlocks": 4,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    }
+   ],
+   "id": "ABS",
+   "name": "ABS \u2014 Anti-lock Braking System",
+   "requestId": "760",
+   "responseId": "768"
+  },
+  {
+   "asBuiltAddress": "726",
+   "asBuiltBlocks": 60,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    },
+    {
+     "did": "4012",
+     "name": "Battery voltage (raw mV)",
+     "type": "hex"
+    }
+   ],
+   "id": "BCM",
+   "name": "BCM \u2014 Body Control Module",
+   "requestId": "726",
+   "responseId": "72E"
+  },
+  {
+   "asBuiltAddress": "720",
+   "asBuiltBlocks": 12,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    },
+    {
+     "did": "DD01",
+     "name": "Odometer (raw, verify scaling per vehicle)",
+     "type": "hex"
+    }
+   ],
+   "id": "IPC",
+   "name": "IPC \u2014 Instrument Panel Cluster",
+   "requestId": "720",
+   "responseId": "728"
+  },
+  {
+   "asBuiltAddress": "7D0",
+   "asBuiltBlocks": 9,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    },
+    {
+     "did": "F188",
+     "name": "SYNC software / calibration ID",
+     "type": "ascii"
+    },
+    {
+     "did": "F18C",
+     "name": "APIM serial number",
+     "type": "ascii"
+    }
+   ],
+   "id": "APIM",
+   "name": "APIM \u2014 SYNC Accessory Protocol Interface",
+   "requestId": "7D0",
+   "responseId": "7D8"
+  },
+  {
+   "asBuiltAddress": "740",
+   "asBuiltBlocks": 8,
+   "bus": "msCan125k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    }
+   ],
+   "id": "DDM",
+   "name": "DDM \u2014 Driver Door Module",
+   "requestId": "740",
+   "responseId": "748"
+  },
+  {
+   "asBuiltAddress": "741",
+   "asBuiltBlocks": 8,
+   "bus": "msCan125k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    }
+   ],
+   "id": "PDM",
+   "name": "PDM \u2014 Passenger Door Module",
+   "requestId": "741",
+   "responseId": "749"
+  },
+  {
+   "asBuiltAddress": "724",
+   "asBuiltBlocks": 8,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    }
+   ],
+   "id": "SCCM",
+   "name": "SCCM \u2014 Steering Column Control Module",
+   "requestId": "724",
+   "responseId": "72C"
+  },
+  {
+   "asBuiltAddress": "730",
+   "asBuiltBlocks": 4,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    }
+   ],
+   "id": "PSCM",
+   "name": "PSCM \u2014 Power Steering Control Module",
+   "requestId": "730",
+   "responseId": "738"
+  },
+  {
+   "asBuiltAddress": "737",
+   "asBuiltBlocks": 6,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    }
+   ],
+   "id": "RCM",
+   "name": "RCM \u2014 Restraints Control Module (airbag)",
+   "requestId": "737",
+   "responseId": "73F"
+  },
+  {
+   "asBuiltAddress": "733",
+   "asBuiltBlocks": 6,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    }
+   ],
+   "id": "HVAC",
+   "name": "HVAC \u2014 Heating, Ventilation & A/C",
+   "requestId": "733",
+   "responseId": "73B"
+  },
+  {
+   "asBuiltAddress": "716",
+   "asBuiltBlocks": 8,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    }
+   ],
+   "id": "GWM",
+   "name": "GWM \u2014 Gateway Module",
+   "requestId": "716",
+   "responseId": "71E"
+  },
+  {
+   "asBuiltAddress": "754",
+   "asBuiltBlocks": 10,
+   "bus": "hsCan500k",
+   "dids": [
+    {
+     "did": "F190",
+     "name": "VIN",
+     "type": "ascii"
+    }
+   ],
+   "id": "TCU",
+   "name": "TCU \u2014 Telematics Control Unit",
+   "requestId": "754",
+   "responseId": "75C"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+name: ford_lab
+description: "FORD_LAB — advanced Ford diagnostics & programming (ELM327 / UDS / As-Built)."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+  flutter: '>=3.24.0'
+
+# No third-party plugins on purpose: Bluetooth SPP and USB serial are
+# implemented natively in Kotlin (see android/.../MainActivity.kt), so the
+# build has zero plugin-version risk.
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/profiles/ford_modules.json

@@ -1,0 +1,132 @@
+# FORD_LAB — منصة فحص وبرمجة فورد مفتوحة المصدر
+
+**FORD_LAB is open source (MIT license)** — an advanced Ford diagnostics &
+programming Android app built with Flutter + native Kotlin. It is **not
+limited to a fixed list of modules or features**: module definitions are
+data-driven JSON profiles, and a generic UDS console can send any service
+to any module.
+
+> مشروع مفتوح المصدر برخصة MIT لفحص وبرمجة سيارات فورد: اتصال ELM327
+> بلوتوث/USB، محرك UDS/ISO-TP، قراءة ومسح الأعطال، بيانات حية، وتعديل
+> As-Built مع نسخ احتياطي وتحقق. الوحدات تُعرّف بملفات JSON قابلة
+> للتوسعة دون تعديل الكود.
+
+## Features
+
+- **Transport**: Bluetooth ELM327 SPP + USB OTG serial (FTDI / CH340 /
+  CP210x / CDC-ACM, e.g. OBDLink), implemented natively in Kotlin —
+  zero third-party plugins. Mock ECU mode for testing without hardware.
+- **UDS / ISO-TP engine**: multi-frame assembly, flow control, response
+  pending (0x78), negative-response decoding. HS-CAN 500k and MS-CAN 125k
+  (adapter-dependent, see below).
+- **Modules**: PCM, TCM, ABS, BCM, IPC, APIM, DDM, PDM, SCCM, PSCM, RCM,
+  HVAC, GWM, TCU built in — plus **any** module via JSON profile or the
+  in-app "Custom module" form (any request/response CAN IDs).
+- **Diagnostics**: VIN and any DID read (0x22), DTC read (19 02 8F) /
+  clear (14 FF FF FF), sessions (0x10), ECU reset (0x11), tester present.
+- **Programming / data modification**:
+  - As-Built read for all modules (DID DE01…), checksum, byte diff,
+    JSON backup export/import, guarded write (backup + confirmation +
+    read-back verification).
+  - DID write (0x2E), routine control (0x31), IO control (0x2F).
+  - **Raw UDS console**: send any request payload to any module;
+    write-type services require explicit confirmation.
+- **Live data**: Ford DIDs (TFT 1E1C, ECT, battery 4012 — verify scaling
+  per vehicle, marked in-app) + standard OBD-II PIDs (RPM, speed, temps…).
+  PID definitions are extensible.
+- **Security access framework (0x27)**: plug in your own seed→key
+  algorithm via `SecurityAccessRegistry`. See "Security boundary".
+
+## Security boundary
+
+FORD_LAB deliberately does **not** ship Ford proprietary seed→key
+algorithms or immobilizer/PATS key-programming bypasses. Those are
+manufacturer secrets / anti-theft mechanisms. If you legitimately own an
+algorithm, register it at runtime:
+
+```dart
+engine.security.register('BCM', 0x01, (seed) => myAlgorithm(seed));
+await engine.unlockSecurity(bcmModule, 0x01);
+```
+
+The mock ECU accepts any key so the flow is testable offline.
+
+## Safety
+
+- **Always export an As-Built backup before writing** (the app enforces it).
+- **Never flash VBF firmware or heavy PCM updates over Bluetooth.**
+  As-Built writes here are small configuration blocks only.
+- Keep ignition ON, battery voltage stable (charger recommended) during
+  any write. Wrong As-Built values can disable features or modules —
+  restore from your backup if something behaves unexpectedly.
+- You are responsible for changes you make to your vehicle.
+
+## Getting the APK (GitHub Actions)
+
+1. Create a GitHub repository and push this project to the `main` branch.
+2. Open the **Actions** tab → workflow **"Build Ford Lab APK"** runs
+   automatically on push (or start it manually via *Run workflow*).
+3. When it finishes, download the **`ford-lab-apk`** artifact
+   (`app-release.apk`) and install it on your Android phone
+   (allow "install from unknown sources" for your file manager).
+
+The workflow uses Java 17 (Temurin) + Flutter 3.24.0, runs
+`flutter pub get`, `flutter analyze`, `flutter test`, then
+`flutter build apk --release`.
+
+## Building locally
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run            # debug on a connected phone
+flutter build apk --release
+```
+
+Requirements: Flutter 3.24+ / Dart 3.5+, Android SDK, Java 17.
+Release builds currently use debug signing for sideloading — add your own
+signing config in `android/app/build.gradle` before publishing.
+
+## Hardware notes
+
+- Pair Bluetooth ELM327 adapters in Android settings first; cheap clones
+  vary in quality — OBDLink MX+/EX or a good STN-based adapter is
+  recommended for programming.
+- MS-CAN modules (DDM/PDM etc.) need an adapter with an HS/MS switch or
+  native MS-CAN support; the app tries the common ATSP7 + baud-divisor
+  recipe, but clone behaviour varies — validate on your vehicle.
+- USB: use a USB-OTG cable; grant the USB permission prompt on connect.
+
+## Project layout
+
+```
+lib/core/services/   transport (BT/USB/mock), ELM327, ISO-TP, UDS engine,
+                     As-Built codec, security-access registry
+lib/core/data/       module profiles loader, live PID definitions
+assets/profiles/     data-driven module profiles (JSON) — add yours!
+lib/ui/              connect / modules / live data / As-Built / console
+android/.../kotlin/  native Bluetooth SPP + USB serial bridge
+test/                codec, ISO-TP, UDS-over-mock unit tests
+```
+
+## References & third-party notices
+
+Design informed by public open-source projects (python-udsoncan,
+can-isotp, Caruspex, AndroidOBD, DDT4ALL, AndrOBD, …) and community
+documentation (CyanLabs for SYNC/APIM configuration). No third-party code
+is copied; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for
+credits and licenses. SYNC/APIM configuration is supported through the
+generic As-Built/DID framework (7D0 blocks, documented fields in
+`lib/core/data/sync_apim.dart`) — consult CyanLabs docs for your vehicle.
+No SYNC jailbreaks or protection circumvention.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) — adding a module profile is a
+JSON edit, no code required. Note the vehicle/model year you verified on.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Khalifa Al Rajhi and
+FORD_LAB contributors.
