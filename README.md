@@ -13,6 +13,15 @@ to any module.
 > المستوردة: ضبط كود بلد الخليج (مثل QA) في APIM/IPC/ACM لإظهار
 > العربية إن كانت موجودة في برمجيات الوحدة.
 
+## Screenshots
+
+Captured with the built-in **Mock ECU** (no hardware): the values shown
+are simulated for illustration and are not readings from a real vehicle.
+
+| Connect | Modules | Live data | Language & Region |
+| --- | --- | --- | --- |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01-connect.png" width="200" alt="Connect screen: Mock ECU connected, Bluetooth and USB adapters"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02-modules.png" width="200" alt="Modules screen: PCM, TCM, ABS, BCM, IPC, APIM and DDM with CAN IDs"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03-live-data.png" width="200" alt="Live data screen with simulated Mock ECU values"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04-language-region.png" width="200" alt="Language and Region screen: Arabic and Oman selected with a change preview"> |
+
 ## Features
 
 - **Transport**: Bluetooth ELM327 SPP + USB OTG serial (FTDI / CH340 /
