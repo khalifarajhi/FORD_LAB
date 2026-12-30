@@ -38,7 +38,9 @@ are simulated for illustration and are not readings from a real vehicle.
 - **Programming / data modification**:
   - As-Built read for all modules (DID DE01…), checksum, byte diff,
     JSON backup export/import, guarded write (backup + confirmation +
-    read-back verification).
+    read-back verification). Worked examples (Mock ECU walkthrough,
+    checksum by hand, JSON/`.abt` backups, restore, Dart API):
+    [docs/as-built-examples.md](docs/as-built-examples.md).
   - DID write (0x2E), routine control (0x31), IO control (0x2F).
   - **Raw UDS console**: send any request payload to any module;
     write-type services require explicit confirmation.
