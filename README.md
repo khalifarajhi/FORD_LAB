@@ -53,7 +53,9 @@ are simulated for illustration and are not readings from a real vehicle.
   firmware contains Arabic** — configuration alone cannot add a language
   pack that is not in the software. Field positions from public
   CyanLabs/FORScan community documentation (cited in
-  `lib/core/data/language_region.dart`).
+  `lib/core/data/language_region.dart`). All 37 country codes, 26 SYNC
+  language codes and tuner regions are documented in
+  [docs/language-region-codes.md](docs/language-region-codes.md).
 - **Live data**: Ford DIDs (TFT 1E1C, ECT, battery 4012 — verify scaling
   per vehicle, marked in-app) + standard OBD-II PIDs (RPM, speed, temps…).
   PID definitions are extensible.
