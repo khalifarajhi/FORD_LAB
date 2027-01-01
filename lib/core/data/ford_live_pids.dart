@@ -59,7 +59,8 @@ final List<LivePid> fordLivePids = [
     request: const [0x22, 0x05, 0x00],
     convert: (d) => (d.isEmpty ? 0 : d[0]) - 40,
     verified: false,
-    note: 'Guide DID 05; prefer standard OBD PID 05 below if unsupported.',
+    note: 'Guide DID 05 — verify on vehicle; '
+        'prefer standard OBD PID 05 below if unsupported.',
   ),
   LivePid(
     id: 'battery',
