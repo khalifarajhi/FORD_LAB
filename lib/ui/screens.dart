@@ -557,28 +557,67 @@ class LiveDataScreen extends StatefulWidget {
 }
 
 class _LiveDataScreenState extends State<LiveDataScreen> {
-  final Map<String, double?> _values = {};
+  final Map<String, LivePidReading> _readings = {
+    for (final pid in fordLivePids) pid.id: LivePidReading(),
+  };
   final Set<String> _selected = {'rpm', 'ect', 'tft', 'battery'};
   Timer? _timer;
   bool _polling = false;
 
-  Future<void> _pollOnce() async {
-    final engine = widget.controller.engine;
-    if (engine == null) return;
-    for (final pid in fordLivePids.where((p) => _selected.contains(p.id))) {
-      try {
-        final module = widget.controller.moduleById(pid.moduleId);
-        final resp = await engine.rawRequest(module, pid.request);
-        // Strip service echo + DID/PID echo.
-        final headerLen = pid.request.length;
-        final data =
-            resp.length > headerLen ? resp.sublist(headerLen) : <int>[];
-        _values[pid.id] = pid.convert(data);
-      } catch (_) {
-        _values[pid.id] = null;
-      }
+  /// A slow poll (adapter timeouts can take seconds) must never overlap
+  /// the next timer tick — overlapping polls would interleave requests
+  /// on the same adapter and let stale values overwrite fresh ones.
+  bool _pollInFlight = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  void _onControllerChanged() {
+    // Disconnecting (from the Connect tab) stops polling instead of
+    // leaving a timer running against a dead engine that would silently
+    // resume on the next connection.
+    if (!widget.controller.connected && _polling) {
+      _timer?.cancel();
+      _polling = false;
     }
     if (mounted) setState(() {});
+  }
+
+  Future<void> _pollOnce() async {
+    final engine = widget.controller.engine;
+    if (engine == null || _pollInFlight) return;
+    _pollInFlight = true;
+    try {
+      for (final pid in fordLivePids.where((p) => _selected.contains(p.id))) {
+        // Stop mid-poll if the user disconnected or deselected this PID.
+        if (!mounted ||
+            widget.controller.engine != engine ||
+            !_selected.contains(pid.id)) {
+          break;
+        }
+        final reading = _readings[pid.id]!;
+        try {
+          final module = widget.controller.moduleById(pid.moduleId);
+          final resp = await engine.rawRequest(module, pid.request);
+          final data = extractLiveData(pid, resp);
+          if (data == null) {
+            reading.recordFailure();
+          } else {
+            reading.record(pid.convert(data), DateTime.now());
+          }
+        } catch (_) {
+          reading.recordFailure();
+        }
+        // Refresh after each PID: one slow module must not hold back
+        // values that already arrived.
+        if (mounted) setState(() {});
+      }
+    } finally {
+      _pollInFlight = false;
+    }
   }
 
   void _togglePolling() {
@@ -592,10 +631,49 @@ class _LiveDataScreenState extends State<LiveDataScreen> {
     }
   }
 
+  void _onSelectionChanged(LivePid pid, bool on) {
+    setState(() {
+      if (on) {
+        _selected.add(pid.id);
+      } else {
+        _selected.remove(pid.id);
+      }
+      // Nothing left to poll: stop instead of ticking an empty timer.
+      if (_selected.isEmpty && _polling) {
+        _timer?.cancel();
+        _polling = false;
+      }
+    });
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
+    widget.controller.removeListener(_onControllerChanged);
     super.dispose();
+  }
+
+  String _subtitle(LivePid pid, LivePidReading reading) {
+    final lines = <String>[
+      pid.verified
+          ? 'Standard formula'
+          : '⚠ Verify scaling on vehicle. ${pid.note ?? ''}',
+    ];
+    if (reading.hasValue) {
+      // Age only while polling: each poll rebuilds the list, so the age
+      // stays true. After stopping it would freeze and lie.
+      final age = _polling ? ' • ${reading.ageLabel(DateTime.now())}' : '';
+      lines.add(
+        'Min ${pid.formatValue(reading.min!)} • '
+        'Max ${pid.formatValue(reading.max!)}$age',
+      );
+    }
+    if (reading.lastPollFailed) {
+      lines.add(
+        reading.hasValue ? 'No response — showing last reading' : 'No response',
+      );
+    }
+    return lines.join('\n');
   }
 
   @override
@@ -603,38 +681,54 @@ class _LiveDataScreenState extends State<LiveDataScreen> {
     if (!widget.controller.connected) {
       return const Center(child: Text('Connect to an adapter first'));
     }
+    final hasReadings = _readings.values.any((r) => r.hasValue);
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // Stacked full-width: side by side, the two labels overflow
+          // on narrow phones.
           FilledButton.icon(
-            onPressed: _togglePolling,
+            onPressed: _selected.isEmpty ? null : _togglePolling,
             icon: Icon(_polling ? Icons.stop : Icons.play_arrow),
             label: Text(_polling ? 'Stop live data' : 'Start live data'),
           ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: hasReadings
+                ? () => setState(() {
+                      for (final reading in _readings.values) {
+                        reading.reset();
+                      }
+                    })
+                : null,
+            icon: const Icon(Icons.restart_alt),
+            label: const Text('Reset min/max'),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _selected.isEmpty
+                ? 'Select at least one value to poll.'
+                : _polling
+                    ? 'Polling ${_selected.length} value(s) every second.'
+                    : '${_selected.length} value(s) selected.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: 12),
           ...fordLivePids.map((pid) {
-            final v = _values[pid.id];
+            final reading = _readings[pid.id]!;
+            final failed = reading.lastPollFailed;
             return CheckboxListTile(
               value: _selected.contains(pid.id),
-              onChanged: (on) => setState(() {
-                if (on ?? false) {
-                  _selected.add(pid.id);
-                } else {
-                  _selected.remove(pid.id);
-                }
-              }),
+              onChanged: (on) => _onSelectionChanged(pid, on ?? false),
               title: Text('${pid.name} (${pid.moduleId})'),
-              subtitle: Text(
-                pid.verified
-                    ? 'Standard formula'
-                    : '⚠ Verify scaling on vehicle. ${pid.note ?? ''}',
-              ),
+              subtitle: Text(_subtitle(pid, reading)),
               secondary: Text(
-                v == null ? '—' : '${v.toStringAsFixed(1)} ${pid.unit}',
-                style: const TextStyle(
+                reading.hasValue ? pid.formatValue(reading.value!) : '—',
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
+                  color: failed ? Theme.of(context).colorScheme.error : null,
                 ),
               ),
             );

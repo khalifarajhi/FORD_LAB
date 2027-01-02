@@ -57,8 +57,12 @@ are simulated for illustration and are not readings from a real vehicle.
   language codes and tuner regions are documented in
   [docs/language-region-codes.md](docs/language-region-codes.md).
 - **Live data**: Ford DIDs (TFT 1E1C, ECT, battery 4012 — verify scaling
-  per vehicle, marked in-app) + standard OBD-II PIDs (RPM, speed, temps…).
-  PID definitions are extensible.
+  per vehicle, marked in-app) + standard OBD-II PIDs (RPM, speed, temps…),
+  polled once a second with per-value min/max, reading age, and an
+  explicit "No response" state that keeps the last good value instead of
+  blanking it. Responses are echo-checked before conversion, so a
+  mismatched or truncated reply is never shown as a value. PID
+  definitions are extensible.
 - **Security access framework (0x27)**: plug in your own seed→key
   algorithm via `SecurityAccessRegistry`. See "Security boundary".
 
